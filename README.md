@@ -1,5 +1,9 @@
 # HROne Attendance Bot 🤖
 
+[![Attendance run](https://github.com/snipep/Attendance-botV2/actions/workflows/attendace.yml/badge.svg)](https://github.com/snipep/Attendance-botV2/actions/workflows/attendace.yml)
+![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
+![Selenium](https://img.shields.io/badge/Selenium-4-43B02A?logo=selenium&logoColor=white)
+
 A Python Selenium automation script designed to log in to the **HROne** portal and automatically mark attendance. This bot runs in a headless environment on **GitHub Actions**, triggered on a schedule by a **cron job on a home server** (not GitHub's native `schedule:` event — see [Scheduling](#-scheduling-why-a-home-server-cron-job) below for why).
 
 ## 🚀 Features
@@ -10,6 +14,9 @@ A Python Selenium automation script designed to log in to the **HROne** portal a
     *   Uses **JavaScript clicks** to bypass loading spinners and overlays.
     *   Detects if the attendance popup is already open upon login.
     *   Retries elements with explicit waits.
+*   **Punch Verification**: Succeeds only if HROne's "Last punch" time actually updates.
+*   **Dry Run Mode**: Logs in and finds the buttons without marking attendance.
+*   **Configured Location**: Reports the coordinates you set in `LATITUDE`/`LONGITUDE`, not the machine's real location.
 *   **CI/CD Ready**: Configured to run in **Headless Mode** on GitHub Actions.
 
 ## 📂 Project Structure
@@ -17,7 +24,8 @@ A Python Selenium automation script designed to log in to the **HROne** portal a
 ```text
 Attendance-BotV2/
 ├── attendance_bot.py       # Main automation script
-├── requirements.txt        # Python dependencies
+├── requirements.txt        # Pinned Python dependencies
+├── .env.example            # Template for local settings
 └── .github/
     └── workflows/
         └── attendace.yml   # GitHub Actions workflow (manually/API-dispatched)
@@ -32,8 +40,8 @@ Attendance-BotV2/
 
 1.  **Clone the repository**:
     ```bash
-    git clone https://github.com/your-username/attendance-bot-v2.git
-    cd attendance-bot-v2
+    git clone https://github.com/snipep/Attendance-botV2.git
+    cd Attendance-botV2
     ```
 
 2.  **Install dependencies**:
@@ -41,23 +49,27 @@ Attendance-BotV2/
     pip install -r requirements.txt
     ```
 
-3.  **Set Environment Variables**:
-    *   **Mac/Linux**:
-        ```bash
-        export HRONE_USER="your.email@example.com"
-        export HRONE_PASS="your_password"
-        ```
-    *   **Windows (PowerShell)**:
-        ```powershell
-        $env:HRONE_USER="your.email@example.com"
-        $env:HRONE_PASS="your_password"
-        ```
+3.  **Create your settings file** and fill it in:
+    ```bash
+    cp .env.example .env
+    ```
 
-4.  **Run the script**:
+4.  **Run the script**. The template sets `DRY_RUN=true`, so nothing is marked until you change it:
     ```bash
     python attendance_bot.py
     ```
-    *(Note: To see the browser visually, change `HEADLESS_MODE = True` to `False` in line 20 of `attendance_bot.py`)*.
+
+### Settings
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `HRONE_USER` / `HRONE_PASS` | Yes | — | HROne login |
+| `LATITUDE` / `LONGITUDE` | Yes | — | Coordinates reported to HROne |
+| `TIMEZONE_ID` | No | `Asia/Kolkata` | Browser timezone, also used to verify the punch |
+| `HEADLESS_MODE` | No | `True` | Set to `False` to watch the browser |
+| `DRY_RUN` | No | `false` | Stop before marking attendance |
+
+The HROne login URL, including the company code, is the `HRONE_URL` constant in `attendance_bot.py`. Change it there for another company.
 
 ## ☁️ Setting up GitHub Actions
 
@@ -66,7 +78,7 @@ For security, **never** hardcode your password in the script.
 1.  Go to your GitHub Repository.
 2.  Navigate to **Settings** > **Secrets and variables** > **Actions**.
 3.  Click **New repository secret**.
-4.  Add: `HRONE_URL`, `HRONE_USER`, `HRONE_PASS`, `LATITUDE`, `LONGITUDE`.
+4.  Add: `HRONE_USER`, `HRONE_PASS`, `LATITUDE`, `LONGITUDE`.
 
 ### 2. Workflow trigger
 `.github/workflows/attendace.yml` defines only `workflow_dispatch:` (no `schedule:`). It runs when triggered manually from the Actions tab, or via the GitHub API/`gh` CLI — see below.
@@ -134,6 +146,10 @@ gh run list --repo snipep/Attendance-botV2 --workflow=attendace.yml --limit 10
 gh run view <run-id> --repo snipep/Attendance-botV2 --log
 ```
 Or in the browser: repo → **Actions** tab → *HROne Attendance Bot*. Failed runs upload an `error-screenshot` artifact (see workflow), and GitHub emails you on workflow failure if that's enabled in your notification settings.
+
+## 🔒 Privacy
+
+On a public repo, anyone can read the Actions logs, and any signed-in GitHub user can download the screenshots. Those screenshots can show your HR dashboard. **Run this from a private repo**; screenshots are also deleted after 3 days.
 
 ## 🐛 Troubleshooting
 

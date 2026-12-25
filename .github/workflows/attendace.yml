@@ -12,9 +12,18 @@ on:
                 type: boolean
                 default: false
 
+permissions:
+    contents: read
+
+# Never let two runs punch at the same time
+concurrency:
+    group: attendance
+    cancel-in-progress: false
+
 jobs:
     mark-attendance:
         runs-on: ubuntu-latest
+        timeout-minutes: 15
 
         steps:
             - name: Checkout Code
@@ -46,6 +55,7 @@ jobs:
               with:
                   name: error-screenshot
                   path: error_*.png
+                  retention-days: 3
                   if-no-files-found: ignore
 
             - name: Upload dry run screenshot
@@ -54,4 +64,5 @@ jobs:
               with:
                   name: dry-run-screenshot
                   path: dryrun_*.png
+                  retention-days: 3
                   if-no-files-found: ignore

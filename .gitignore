@@ -1,4 +1,12 @@
+# Credentials
 .env
-final_status.png
-**/.claude
+
+# Screenshots can show personal HR data
+*.png
+
+# Python
 __pycache__/
+.venv/
+
+.claude/
+.DS_Store

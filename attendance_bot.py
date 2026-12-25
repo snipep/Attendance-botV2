@@ -35,6 +35,10 @@ except (TypeError, ValueError):
     print("Error: Latitude/Longitude missing.")
     sys.exit(1)
 
+if not EMAIL_ID or not PASSWORD:
+    print("Error: HRONE_USER/HRONE_PASS missing.")
+    sys.exit(1)
+
 ACCURACY = 100
 TIMEZONE_ID = os.getenv("TIMEZONE_ID", "Asia/Kolkata")
 
@@ -111,7 +115,8 @@ def run_attendance():
         "accuracy": ACCURACY
     }
     driver.execute_cdp_cmd("Emulation.setGeolocationOverride", params)
-    print(f"Location spoofed to: {LATITUDE}, {LONGITUDE}")
+    # Coordinates stay out of the output: Actions logs are public on public repos
+    print("Location override applied.")
 
     # --- 5. TIMEZONE SPOOFING (must match the spoofed location) ---
     driver.execute_cdp_cmd("Emulation.setTimezoneOverride", {"timezoneId": TIMEZONE_ID})
@@ -129,7 +134,7 @@ def run_attendance():
                 EC.presence_of_element_located((By.XPATH, "//button[contains(., 'Mark attendance')]"))
             )
             print("Already logged in.")
-        except:
+        except TimeoutException:
             print("Login required...")
             
             # Email
@@ -223,7 +228,7 @@ def run_attendance():
             print(f"Saved error screenshot to {screenshot_path}")
         except Exception as ss_err:
             print(f"Could not save error screenshot: {ss_err}")
-        raise e
+        raise
 
     finally:
         try:

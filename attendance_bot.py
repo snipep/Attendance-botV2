@@ -43,8 +43,8 @@ ACCURACY = 100
 TIMEZONE_ID = os.getenv("TIMEZONE_ID", "Asia/Kolkata")
 
 POPUP_BTN_XPATH = "//div[contains(@class, 'modal') or contains(@class, 'dialog') or contains(@class, 'popup')]//button[contains(., 'Mark attendance')]"
-# Dashboard widget shows e.g. "Last punch : 10:01 PM | 27-10-2026"
-LAST_PUNCH_RE = re.compile(r"Last punch\s*:\s*(\d{1,2}:\d{2}\s*[AP]M)\s*\|\s*(\d{2}-\d{2}-\d{4})", re.I)
+# Dashboard widget shows e.g. "Last punch : 10:01 PM | 27-10-2026" (not zero-padded: "1-1-2027")
+LAST_PUNCH_RE = re.compile(r"Last punch\s*:\s*(\d{1,2}:\d{2}\s*[AP]M)\s*\|\s*(\d{1,2}-\d{1,2}-\d{4})", re.I)
 PUNCH_MAX_AGE_SECONDS = 5 * 60
 
 def dismiss_tour(driver):
